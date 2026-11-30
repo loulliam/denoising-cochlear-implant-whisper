@@ -1,16 +1,35 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Opposite Effects of Noise Reduction on Whisper for Natural Speech and Cochlear Implant Simulations"
+abstract: >-
+  Does a denoiser help a speech recognizer or hurt it, and is the answer the same with and without a cochlear
+  implant simulation? On 60 LibriSpeech sentences in speech-shaped noise and babble, a Wiener filter and
+  DeepFilterNet3 were evaluated with Whisper as the listener, on natural speech and through a noise vocoder.
+  The effect of denoising reverses sign: at +5 dB in speech-shaped noise, DeepFilterNet3 raises the word error
+  rate by 3.7 points on natural speech but lowers it by 23.4 points through an 8-channel simulation.
 authors:
   - family-names: Benois
     given-names: Loup
     affiliation: "Télécom SudParis, Institut Polytechnique de Paris"
 date-released: 2026-11-20
+version: "1.0"
 url: "https://github.com/loulliam/denoising-cochlear-implant-whisper"
-license: MIT
+repository-code: "https://github.com/loulliam/denoising-cochlear-implant-whisper"
+license:
+  - MIT
+  - CC-BY-4.0
 keywords:
   - cochlear implant simulation
   - noise vocoder
   - speech enhancement
   - automatic speech recognition
   - Whisper
+preferred-citation:
+  type: generic
+  title: "Opposite Effects of Noise Reduction on Whisper for Natural Speech and Cochlear Implant Simulations"
+  authors:
+    - family-names: Benois
+      given-names: Loup
+  year: 2026
+  notes: "Seminar work, Computer-Based Sound Production, University of Ljubljana"
+  url: "https://github.com/loulliam/denoising-cochlear-implant-whisper"

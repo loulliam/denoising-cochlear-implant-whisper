@@ -6,7 +6,8 @@ The paper ([`paper/paper.pdf`](../paper/paper.pdf)) gives the short version.
 
 ## 1. What was fixed before the measurements, and what was not
 
-**Fixed on 2026-11-16, before the grid was run, and never changed afterwards:**
+**Fixed on 2026-11-16, before the grid was run, and never changed afterwards** (recorded in my working notes on
+that date; this was not an external preregistration, so the dates below cannot be checked from this repository):
 
 - the stimuli, the processing chain and every setting listed in sections 2 and 3 (no parameter was tuned on the
   results);
@@ -22,8 +23,8 @@ The paper ([`paper/paper.pdf`](../paper/paper.pdf)) gives the short version.
   the two noises (flagged `primary` in `contrasts.csv`).
 
 **Decided after seeing the results (2026-11-17):** the framing of the paper. The study was first designed around
-the question *"how many vocoder channels is a denoiser worth?"* (the equivalent-channels analysis, now
-[Fig. 2](../results/analysis_small.en/fig2_equivalent_channels.png)). Once the grid was complete, the paper was
+the question *"how many vocoder channels is a denoiser worth?"* (the equivalent-channels analysis, shown in
+[`fig_equivalent_channels`](../results/analysis_small.en/fig_equivalent_channels.png) and not included in the paper). Once the grid was complete, the paper was
 written around a different reading of the same data: whether the effect of denoising **changes sign** between
 unvocoded and vocoded speech. That reading relies on the contrasts at N = 0 (which test H3) as much as on the
 primary contrasts at 8 channels (which test H1 and H2). The hypotheses themselves were not rewritten, and no
@@ -82,13 +83,14 @@ small.en: 133 conditions × 60 sentences = 7,980 transcriptions (27,890 s on CPU
 
 - **Contrast** = WER with a denoiser − WER without it, in percentage points, on the same sentences. Negative means
   that the denoiser helps.
-- **Confidence intervals:** 95 % percentile intervals from a paired bootstrap over sentences (10,000 resamples,
+- **Confidence intervals:** 95% percentile intervals from a paired bootstrap over sentences (10,000 resamples,
   seed 20261117). The same resamples are shared by all conditions, so a contrast is always computed on the same
   sentences. A speaker-level bootstrap (resampling the 10 speakers with their 6 sentences) is reported as a
   sensitivity analysis (`ci_spk_*` columns); it changes none of the conclusions of the paper.
 - **Equivalent channels:** the number of channels that would give, without a denoiser, the WER obtained with the
   denoiser at N₀ channels (log-linear interpolation of the "none" curve, never extrapolated: values outside 4–22 are
-  reported as "< 4" or "> 22"; undefined when the curve is flat).
+  censored: `-inf` in `equivalent_channels.csv`, read "< 4", and `inf`, read "> 22"; `nan` (undefined) when the
+  curve is flat).
 - **Not done, and stated:** no correction for multiple comparisons (126 contrasts in total). The conclusions rest on
   the hypotheses and on the regularity of the pattern across conditions, not on an isolated contrast. In babble at
   0 dB, all 18 vocoded conditions exceed 100 % WER and the "none" curve is flat: these conditions are saturated and
@@ -106,7 +108,9 @@ small.en: 133 conditions × 60 sentences = 7,980 transcriptions (27,890 s on CPU
 
 ## 7. Reproducibility
 
-Re-run of the code of this repository on 2026-11-30, against the files of the original run:
+Re-run of the code of this repository on 2026-11-30, against the files of the original run. The scripts were then
+restructured for publication (shared module, command-line arguments, formatting); the whole table was checked again
+after that change, with the same results.
 
 | Step | Result |
 |---|---|
