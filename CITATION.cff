@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Opposite Effects of Noise Reduction on Whisper for Natural Speech and Cochlear Implant Simulations"
+authors:
+  - family-names: Benois
+    given-names: Loup
+    affiliation: "Télécom SudParis, Institut Polytechnique de Paris"
+date-released: 2026-11-20
+url: "https://github.com/loulliam/denoising-cochlear-implant-whisper"
+license: MIT
+keywords:
+  - cochlear implant simulation
+  - noise vocoder
+  - speech enhancement
+  - automatic speech recognition
+  - Whisper
