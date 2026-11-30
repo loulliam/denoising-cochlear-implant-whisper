@@ -1,0 +1,23 @@
+# Lint and unit tests of the signal-processing components (no audio data or model needed).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.4.6 scipy==1.17.1 soundfile==0.14.0 pytest ruff==0.17.6
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
