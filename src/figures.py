@@ -1,160 +1,245 @@
-"""Paper figures, drawn from the analysis tables. Usage: figures.py <exp> <whisper model> [SNR]
+"""Result figures in paper format (IEEE column widths), drawn from the analysis tables (evaluation environment).
 
 Reads <exp>/analysis_<model>/wer.csv, equivalent_channels.csv and contrasts.csv (written by analyze.py) and writes, in
 the same folder:
-  fig1_wer.pdf / .png                   WER vs. number of channels, one panel per noise (+5 dB SNR by default)
-  fig2_equivalent_channels.pdf / .png   equivalent channels of both denoisers at 8 channels, with 95 % CIs
-  fig3_contrasts.pdf / .png             "denoiser - none" difference vs. number of channels, unvocoded included
-No computation here: the script only draws the tables.
+  fig_contrasts.pdf / .png             "denoiser - none" WER difference vs. number of channels, unvocoded included
+                                       (the figure of the paper)
+  fig_wer_vs_channels.pdf / .png       WER vs. number of channels, one panel per noise (README)
+  fig_equivalent_channels.pdf / .png   equivalent channels of both denoisers at 8 channels, with 95% CIs (README)
+No computation here: the script only draws the tables. The slide versions are drawn by slide_figures.py.
 """
-import sys, csv
-import numpy as np
+
+from __future__ import annotations
+
+import argparse
+import csv
+
 import matplotlib
-matplotlib.use('Agg')                       # draw to a file, no window
-import matplotlib.pyplot as plt
+import numpy as np
 
-EXP, MODEL = sys.argv[1], sys.argv[2]
-SNR = sys.argv[3] if len(sys.argv) > 3 else '+5'
-FOLDER = f'{EXP}/analysis_{MODEL}'
-CHANNELS = [4, 6, 8, 12, 16, 22]
-# Each treatment has a colour AND a marker AND a line style: readable in black and white and by colour-blind readers.
-STYLE = {'none':   ('#2a78d6', 'o', '-',  'No denoising'),
-         'wiener': ('#eb6834', 's', '--', 'Wiener filter'),
-         'dfn3':   ('#1baf7a', '^', '-.', 'DeepFilterNet3')}
-GREY, INK = '#8a8985', '#2b2b29'
+matplotlib.use('Agg')  # draw to a file, no window
+import matplotlib.pyplot as plt  # noqa: E402
+
+from common import CHANNELS, GREY, INK, STYLE  # noqa: E402
+
 TITLE = {'ssn': 'Speech-shaped noise', 'babble': 'Eight-talker babble'}
-plt.rcParams.update({'font.family': 'serif', 'font.size': 8, 'axes.linewidth': 0.6, 'axes.edgecolor': INK,
-                     'axes.labelcolor': INK, 'xtick.color': INK, 'ytick.color': INK,
-                     'axes.spines.top': False, 'axes.spines.right': False, 'savefig.dpi': 300})
+X = np.log2(CHANNELS)  # x axis in log2(N): 4 -> 8 and 8 -> 16 take the same room
+X_UNVOC = X[-1] + 0.8  # the "unvocoded" point sits apart, on the right
+ERRORBAR = dict(ms=4.5, mec='white', mew=0.6, elinewidth=0.7, capsize=1.5)
+plt.rcParams.update(
+    {
+        'font.family': 'serif',
+        'font.size': 8,
+        'axes.linewidth': 0.6,
+        'axes.edgecolor': INK,
+        'axes.labelcolor': INK,
+        'xtick.color': INK,
+        'ytick.color': INK,
+        'axes.spines.top': False,
+        'axes.spines.right': False,
+        'savefig.dpi': 300,
+    }
+)
 
-wer = {}
-for r in csv.DictReader(open(f'{FOLDER}/wer.csv')):
-    wer[(r['cond'], r['treat'], int(r['N']))] = (float(r['wer']), float(r['ci_low']), float(r['ci_high']))
 
-# ---- Figure 1: WER = f(N) ----
-# x axis in log2(N): 4 -> 8 and 8 -> 16 take the same room. The "unvocoded" point sits apart, on the right.
-x = np.log2(CHANNELS)
-x_unvoc = x[-1] + 0.8
-offset = {'none': -0.06, 'wiener': 0.0, 'dfn3': 0.06}      # small shift so that error bars do not hide each other
-fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.5), sharey=True)   # 7.16 inches = IEEE page width
-top = 0
-for ax, noise in zip(axes, ['ssn', 'babble']):
-    cond = f'{noise}_{SNR}'
-    quiet = [wer[('quiet', 'none', N)][0] for N in CHANNELS]
-    ax.plot(x, quiet, color=GREY, lw=1, ls=':', marker='.', ms=4, label='Quiet, no denoising', zorder=1)
-    for t, (colour, marker, line, name) in STYLE.items():
-        if any((cond, t, N) not in wer for N in CHANNELS + [0]):
-            continue
-        v = np.array([wer[(cond, t, N)] for N in CHANNELS])
-        xs = x + offset[t]
-        ax.errorbar(xs, v[:, 0], yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]], color=colour, lw=1.6, ls=line,
-                    marker=marker, ms=4.5, mec='white', mew=0.6, elinewidth=0.7, capsize=1.5, label=name, zorder=3)
-        m, b, h = wer[(cond, t, 0)]
-        ax.errorbar([x_unvoc + offset[t]], [m], yerr=[[m - b], [h - m]], color=colour, marker=marker, ms=4.5,
-                    mec='white', mew=0.6, elinewidth=0.7, capsize=1.5, ls='none', zorder=3)
-        top = max(top, v[:, 2].max(), h)
-    ax.axvline((x[-1] + x_unvoc) / 2, color=GREY, lw=0.5, ls='-', alpha=0.5)   # separates vocoded and unvocoded
-    ax.set_xticks(list(x) + [x_unvoc], [str(N) for N in CHANNELS] + ['unvoc.'])
+def read_table(path: str, key, values) -> dict:
+    with open(path) as f:
+        return {key(r): tuple(float(r[k]) for k in values) for r in csv.DictReader(f)}
+
+
+def finish_channel_axis(ax, noise: str, snr: str) -> None:
+    """Common x axis of figures 'wer' and 'contrasts': channel counts, then the unvocoded point."""
+    ax.axvline((X[-1] + X_UNVOC) / 2, color=GREY, lw=0.5, ls='-', alpha=0.5)  # separates vocoded and unvocoded
+    ax.set_xticks([*X, X_UNVOC], [str(n) for n in CHANNELS] + ['unvoc.'])
     ax.set_xlabel('Vocoder channels')
-    ax.set_title(f'{TITLE[noise]}, {SNR} dB SNR', fontsize=8)
+    ax.set_title(f'{TITLE[noise]}, {snr} dB SNR', fontsize=8)
     ax.grid(axis='y', color='#e4e3df', lw=0.5)
     ax.set_axisbelow(True)
-axes[0].set_ylabel('Word error rate (%)')
-axes[0].set_ylim(0, max(105, top + 3))
-handles, names = axes[0].get_legend_handles_labels()
-order = [names.index(s[3]) for s in STYLE.values() if s[3] in names] + [names.index('Quiet, no denoising')]
-fig.legend([handles[i] for i in order], [names[i] for i in order], loc='upper center', ncol=4, frameon=False,
-           bbox_to_anchor=(0.5, 1.02))
-fig.tight_layout(rect=(0, 0, 1, 0.92))
-for ext in ('pdf', 'png'):
-    fig.savefig(f'{FOLDER}/fig1_wer.{ext}', bbox_inches='tight')
-
-# ---- Figure 2: equivalent channels at 8 channels ----
-# A dot = N_eq; a bar = its 95 % CI. Vertical line at 8: "the denoiser is worth no channel".
-# Values outside the measured range (< 4 or > 22) are drawn at the edge, with an arrow.
-eq = {}
-for r in csv.DictReader(open(f'{FOLDER}/equivalent_channels.csv')):
-    if int(r['N0']) == 8 and r['cond'].endswith(f'_{SNR}'):
-        eq[(r['cond'].split('_')[0], r['treat'])] = tuple(float(r[k]) for k in ('n_eq', 'ci_low', 'ci_high'))
-lines = [(b, t) for b in ('ssn', 'babble') for t in ('wiener', 'dfn3') if (b, t) in eq]
-left, right = np.log2(4) - 0.15, np.log2(22) + 0.15
 
 
-def clip(v):
-    """Position on the axis; a censored (infinite) value is drawn just at the edge of the plot."""
-    return left if v == -np.inf else right if v == np.inf else np.log2(v)
+def save(fig, folder: str, name: str) -> None:
+    for ext in ('pdf', 'png'):
+        fig.savefig(f'{folder}/{name}.{ext}', bbox_inches='tight')
+    plt.close(fig)
 
 
-fig, ax = plt.subplots(figsize=(3.5, 1.7))           # 3.5 inches = one IEEE column
-for i, (b, t) in enumerate(lines):
-    colour, marker, _, name = STYLE[t]
-    neq, low, high = eq[(b, t)]
-    y = len(lines) - 1 - i
-    ax.plot([clip(low), clip(high)], [y, y], color=colour, lw=1.6, solid_capstyle='butt', zorder=2)
-    for v in {low, high}:                              # an outward arrow for each infinite bound
-        if np.isinf(v):
-            way = 1 if v > 0 else -1
-            ax.annotate('', xy=(clip(v) + 0.3 * way, y), xytext=(clip(v), y),
-                        arrowprops=dict(arrowstyle='-|>', color=colour, lw=1.2, mutation_scale=7, shrinkA=0, shrinkB=0))
-    ax.plot([clip(neq)], [y], marker=marker, color=colour, ms=6, mec='white', mew=0.8, ls='none', zorder=3)
-    label = '> 22' if neq == np.inf else '< 4' if neq == -np.inf else f'{neq:.1f}'
-    ax.annotate(label, (clip(neq), y), xytext=(0, 5), textcoords='offset points', ha='center', fontsize=7,
-                color=INK)
-ax.axvline(np.log2(8), color=GREY, lw=0.8, ls='--', zorder=1)
-SHORT = {'wiener': 'Wiener', 'dfn3': 'DFN3'}         # short names: the figure is one column wide
-ax.set_yticks(range(len(lines)), [f'{"SSN" if b == "ssn" else "Babble"}, {SHORT[t]}' for b, t in reversed(lines)])
-ax.set_xticks(np.log2(CHANNELS), [str(N) for N in CHANNELS])
-ax.set_xlim(left - 0.35, right + 0.35)
-ax.set_ylim(-0.6, len(lines) - 0.3)
-ax.set_xlabel(f'Equivalent channels without denoising\n(denoiser applied at 8 channels, {SNR} dB SNR)', fontsize=7.5)
-ax.grid(axis='x', color='#e4e3df', lw=0.5)
-ax.set_axisbelow(True)
-ax.spines['left'].set_visible(False)
-ax.tick_params(axis='y', length=0)
-fig.tight_layout()
-for ext in ('pdf', 'png'):
-    fig.savefig(f'{FOLDER}/fig2_equivalent_channels.{ext}', bbox_inches='tight')
+def plot_wer(folder: str, snr: str) -> None:
+    """WER = f(N), one panel per noise, quiet curve for reference."""
+    wer = read_table(f'{folder}/wer.csv', lambda r: (r['cond'], r['treat'], int(r['N'])), ('wer', 'ci_low', 'ci_high'))
+    offset = {'none': -0.06, 'wiener': 0.0, 'dfn3': 0.06}  # small shift so that error bars do not hide each other
+    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.5), sharey=True)  # 7.16 inches = IEEE page width
+    top = 0
+    for ax, noise in zip(axes, ['ssn', 'babble']):
+        cond = f'{noise}_{snr}'
+        quiet = [wer[('quiet', 'none', n)][0] for n in CHANNELS]
+        ax.plot(X, quiet, color=GREY, lw=1, ls=':', marker='.', ms=4, label='Quiet, no denoising', zorder=1)
+        for treat, (color, marker, line, name) in STYLE.items():
+            if any((cond, treat, n) not in wer for n in (0, *CHANNELS)):
+                continue
+            v = np.array([wer[(cond, treat, n)] for n in CHANNELS])
+            ax.errorbar(
+                X + offset[treat],
+                v[:, 0],
+                yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]],
+                color=color,
+                lw=1.6,
+                ls=line,
+                marker=marker,
+                label=name,
+                zorder=3,
+                **ERRORBAR,
+            )
+            m, lo, hi = wer[(cond, treat, 0)]
+            ax.errorbar(
+                [X_UNVOC + offset[treat]],
+                [m],
+                yerr=[[m - lo], [hi - m]],
+                color=color,
+                marker=marker,
+                ls='none',
+                zorder=3,
+                **ERRORBAR,
+            )
+            top = max(top, v[:, 2].max(), hi)
+        finish_channel_axis(ax, noise, snr)
+    axes[0].set_ylabel('Word error rate (%)')
+    axes[0].set_ylim(0, max(105, top + 3))
+    handles, names = axes[0].get_legend_handles_labels()
+    order = [names.index(s[3]) for s in STYLE.values() if s[3] in names] + [names.index('Quiet, no denoising')]
+    fig.legend(
+        [handles[i] for i in order],
+        [names[i] for i in order],
+        loc='upper center',
+        ncol=4,
+        frameon=False,
+        bbox_to_anchor=(0.5, 1.02),
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    save(fig, folder, 'fig_wer_vs_channels')
 
-# ---- Figure 3: "denoiser - none" difference vs. N (the question of the paper) ----
-# Reads contrasts.csv. Above 0 the denoiser hurts Whisper; below, it helps. Same x axis as figure 1: the
-# "unvocoded" point is on the right, and the sign reverses between it and the vocoded points.
-diffs = {}
-for r in csv.DictReader(open(f'{FOLDER}/contrasts.csv')):
-    diffs[(r['cond'], r['comparison'], int(r['N']))] = tuple(float(r[k]) for k in ('diff', 'ci_low', 'ci_high'))
-offset2 = {'wiener': -0.04, 'dfn3': 0.04}                  # only two series: symmetric shift
-fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.4), sharey=True)
-bottom, top = 0, 0
-for ax, noise in zip(axes, ['ssn', 'babble']):
-    cond = f'{noise}_{SNR}'
-    ax.axhline(0, color=INK, lw=0.8, zorder=2)              # 0 = the denoiser changes nothing
-    for t in ('wiener', 'dfn3'):
-        colour, marker, line, name = STYLE[t]
-        comp = f'{t}-none'
-        if any((cond, comp, N) not in diffs for N in CHANNELS + [0]):
-            continue
-        v = np.array([diffs[(cond, comp, N)] for N in CHANNELS])
-        ax.errorbar(x + offset2[t], v[:, 0], yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]], color=colour, lw=1.6,
-                    ls=line, marker=marker, ms=4.5, mec='white', mew=0.6, elinewidth=0.7, capsize=1.5,
-                    label=f'{name} − no denoising', zorder=3)
-        m, b, h = diffs[(cond, comp, 0)]
-        ax.errorbar([x_unvoc + offset2[t]], [m], yerr=[[m - b], [h - m]], color=colour, marker=marker, ms=4.5,
-                    mec='white', mew=0.6, elinewidth=0.7, capsize=1.5, ls='none', zorder=3)
-        bottom, top = min(bottom, v[:, 1].min(), b), max(top, v[:, 2].max(), h)
-    ax.axvline((x[-1] + x_unvoc) / 2, color=GREY, lw=0.5, ls='-', alpha=0.5)
-    ax.set_xticks(list(x) + [x_unvoc], [str(N) for N in CHANNELS] + ['unvoc.'])
-    ax.set_xlabel('Vocoder channels')
-    ax.set_title(f'{TITLE[noise]}, {SNR} dB SNR', fontsize=8)
-    ax.grid(axis='y', color='#e4e3df', lw=0.5)
+
+def plot_equivalent_channels(folder: str, snr: str) -> None:
+    """Equivalent channels at 8 channels: a dot = N_eq, a bar = its 95% CI.
+
+    Vertical line at 8: "the denoiser is worth no channel". Values outside the measured range (< 4 or > 22) are drawn
+    at the edge, with an arrow.
+    """
+    eq = {}
+    with open(f'{folder}/equivalent_channels.csv') as f:
+        for r in csv.DictReader(f):
+            if int(r['N0']) == 8 and r['cond'].endswith(f'_{snr}'):
+                eq[(r['cond'].split('_')[0], r['treat'])] = tuple(float(r[k]) for k in ('n_eq', 'ci_low', 'ci_high'))
+    lines = [(noise, t) for noise in ('ssn', 'babble') for t in ('wiener', 'dfn3') if (noise, t) in eq]
+    left, right = np.log2(4) - 0.15, np.log2(22) + 0.15
+
+    def position(v: float) -> float:
+        """Position on the axis; a censored (infinite) value is drawn just at the edge of the plot."""
+        return left if v == -np.inf else right if v == np.inf else np.log2(v)
+
+    fig, ax = plt.subplots(figsize=(3.5, 1.7))  # 3.5 inches = one IEEE column
+    for i, (noise, treat) in enumerate(lines):
+        color, marker, _, _ = STYLE[treat]
+        neq, low, high = eq[(noise, treat)]
+        y = len(lines) - 1 - i
+        ax.plot([position(low), position(high)], [y, y], color=color, lw=1.6, solid_capstyle='butt', zorder=2)
+        for v in {low, high}:  # an outward arrow for each infinite bound
+            if np.isinf(v):
+                way = 1 if v > 0 else -1
+                arrow = dict(arrowstyle='-|>', color=color, lw=1.2, mutation_scale=7, shrinkA=0, shrinkB=0)
+                ax.annotate('', xy=(position(v) + 0.3 * way, y), xytext=(position(v), y), arrowprops=arrow)
+        ax.plot([position(neq)], [y], marker=marker, color=color, ms=6, mec='white', mew=0.8, ls='none', zorder=3)
+        label = '> 22' if neq == np.inf else '< 4' if neq == -np.inf else f'{neq:.1f}'
+        ax.annotate(
+            label, (position(neq), y), xytext=(0, 5), textcoords='offset points', ha='center', fontsize=7, color=INK
+        )
+    ax.axvline(np.log2(8), color=GREY, lw=0.8, ls='--', zorder=1)
+    short = {'wiener': 'Wiener', 'dfn3': 'DFN3'}  # short names: the figure is one column wide
+    labels = [f'{"SSN" if noise == "ssn" else "Babble"}, {short[t]}' for noise, t in reversed(lines)]
+    ax.set_yticks(range(len(lines)), labels)
+    ax.set_xticks(X, [str(n) for n in CHANNELS])
+    ax.set_xlim(left - 0.35, right + 0.35)
+    ax.set_ylim(-0.6, len(lines) - 0.3)
+    ax.set_xlabel(
+        f'Equivalent channels without denoising\n(denoiser applied at 8 channels, {snr} dB SNR)', fontsize=7.5
+    )
+    ax.grid(axis='x', color='#e4e3df', lw=0.5)
     ax.set_axisbelow(True)
-axes[0].set_ylabel('WER change vs. no denoising\n(percentage points)')
-axes[0].set_ylim(bottom - 3, top + 3)
-# How to read it, on both sides of 0, between 12 and 16 channels of the first panel (empty area in SSN)
-x_text = (np.log2(12) + np.log2(16)) / 2
-for text, y, va in (('denoiser hurts ↑', 1.5, 'bottom'), ('denoiser helps ↓', -1.5, 'top')):
-    axes[0].text(x_text, y, text, ha='center', va=va, fontsize=6.5, color=GREY)
-handles, names = axes[0].get_legend_handles_labels()
-fig.legend(handles, names, loc='upper center', ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.02))
-fig.tight_layout(rect=(0, 0, 1, 0.92))
-for ext in ('pdf', 'png'):
-    fig.savefig(f'{FOLDER}/fig3_contrasts.{ext}', bbox_inches='tight')
-print('figures written to', FOLDER)
+    ax.spines['left'].set_visible(False)
+    ax.tick_params(axis='y', length=0)
+    fig.tight_layout()
+    save(fig, folder, 'fig_equivalent_channels')
+
+
+def plot_contrasts(folder: str, snr: str) -> None:
+    """'Denoiser - none' difference vs. N (the question of the paper).
+
+    Above 0 the denoiser hurts Whisper; below, it helps. Same x axis as fig_wer_vs_channels: the "unvocoded" point is
+    on the right, and the sign reverses between it and the vocoded points.
+    """
+    diffs = read_table(
+        f'{folder}/contrasts.csv', lambda r: (r['cond'], r['comparison'], int(r['N'])), ('diff', 'ci_low', 'ci_high')
+    )
+    offset = {'wiener': -0.04, 'dfn3': 0.04}  # only two series: symmetric shift
+    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.4), sharey=True)
+    bottom, top = 0, 0
+    for ax, noise in zip(axes, ['ssn', 'babble']):
+        cond = f'{noise}_{snr}'
+        ax.axhline(0, color=INK, lw=0.8, zorder=2)  # 0 = the denoiser changes nothing
+        for treat in ('wiener', 'dfn3'):
+            color, marker, line, name = STYLE[treat]
+            comp = f'{treat}-none'
+            if any((cond, comp, n) not in diffs for n in (0, *CHANNELS)):
+                continue
+            v = np.array([diffs[(cond, comp, n)] for n in CHANNELS])
+            ax.errorbar(
+                X + offset[treat],
+                v[:, 0],
+                yerr=[v[:, 0] - v[:, 1], v[:, 2] - v[:, 0]],
+                color=color,
+                lw=1.6,
+                ls=line,
+                marker=marker,
+                label=f'{name} − no denoising',
+                zorder=3,
+                **ERRORBAR,
+            )
+            m, lo, hi = diffs[(cond, comp, 0)]
+            ax.errorbar(
+                [X_UNVOC + offset[treat]],
+                [m],
+                yerr=[[m - lo], [hi - m]],
+                color=color,
+                marker=marker,
+                ls='none',
+                zorder=3,
+                **ERRORBAR,
+            )
+            bottom, top = min(bottom, v[:, 1].min(), lo), max(top, v[:, 2].max(), hi)
+        finish_channel_axis(ax, noise, snr)
+    axes[0].set_ylabel('WER change vs. no denoising\n(percentage points)')
+    axes[0].set_ylim(bottom - 3, top + 3)
+    # How to read it, on both sides of 0, between 12 and 16 channels of the first panel (empty area in SSN)
+    x_text = (np.log2(12) + np.log2(16)) / 2
+    for text, y, va in (('denoiser hurts ↑', 1.5, 'bottom'), ('denoiser helps ↓', -1.5, 'top')):
+        axes[0].text(x_text, y, text, ha='center', va=va, fontsize=6.5, color=GREY)
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, loc='upper center', ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.02))
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    save(fig, folder, 'fig_contrasts')
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('exp', help='folder containing analysis_<model>/')
+    parser.add_argument('model', help='Whisper model name, e.g. small.en')
+    parser.add_argument('--snr', default='+5', help='SNR of the figures (default +5)')
+    args = parser.parse_args()
+    folder = f'{args.exp}/analysis_{args.model}'
+    plot_contrasts(folder, args.snr)
+    plot_wer(folder, args.snr)
+    plot_equivalent_channels(folder, args.snr)
+    print('figures written to', folder)
+
+
+if __name__ == '__main__':
+    main()

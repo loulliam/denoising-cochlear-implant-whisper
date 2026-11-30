@@ -1,0 +1,16 @@
+# Tooling only: the scripts in src/ are run directly (see README), not installed as a package.
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "E701", "E702", "E731"]
+ignore = ["B905"]  # zip() without strict=: lengths are asserted where it matters
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
