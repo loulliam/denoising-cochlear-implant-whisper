@@ -1,0 +1,364 @@
+/* Slide theme: colours taken from the figures (none = blue, Wiener = orange, DFN3 = green) */
+:root {
+  --ink: #23262b;
+  --muted: #6b6f76;
+  --line: #dcdfe4;
+  --soft: #f4f5f7;
+  --accent: #2a5db0;
+  --none: #2a78d6;
+  --wiener: #eb6834;
+  --dfn3: #1baf7a;
+  --hurt: #c4532a;
+  --hurt-bg: #fbeee8;
+  --help: #13805a;
+  --help-bg: #e8f6f0;
+  --r-main-font: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --r-heading-font: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --r-main-color: var(--ink);
+  --r-heading-color: var(--ink);
+  --r-main-font-size: 28px;
+}
+body, .reveal-viewport { background: #fff; }
+.reveal .slides { text-align: left; }
+.reveal .slides section { height: 100%; padding: 8px 18px; box-sizing: border-box; }
+.reveal h1, .reveal h2 { text-transform: none; letter-spacing: -0.01em; font-weight: 700; }
+.reveal h2 { font-size: 1.45em; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 3px solid var(--accent); }
+.reveal p { margin: 0 0 10px; line-height: 1.35; }
+.reveal b { color: inherit; }
+.reveal .slide-number { font-size: 14px; background: transparent; color: var(--muted); }
+
+.caption { color: var(--muted); font-size: 0.72em; }
+.sublabel { color: var(--muted); font-size: 0.62em; margin: 2px 0 14px !important; }
+.mt { margin-top: 26px; }
+
+/* Columns */
+.cols { display: flex; gap: 28px; align-items: flex-start; }
+.col-38 { flex: 0 0 36%; } .col-45 { flex: 0 0 43%; } .col-50 { flex: 1 1 0; }
+.col-55 { flex: 0 0 54%; } .col-62 { flex: 0 0 61%; }
+.boxed { background: var(--soft); border-radius: 12px; padding: 16px 20px; font-size: 0.8em; }
+.big-num { font-size: 2.2em; font-weight: 800; color: var(--accent); margin: 0 !important; line-height: 1; }
+.neg { color: var(--help); font-weight: 700; }
+
+/* Title */
+.title-slide { display: flex !important; flex-direction: column; justify-content: center; }
+.title-slide h1 { font-size: 1.75em; line-height: 1.2; margin: 14px 0 34px; }
+.kicker { color: var(--accent); font-weight: 700; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; }
+.author { font-size: 1em; font-weight: 600; }
+.meta { color: var(--muted); font-size: 0.7em; }
+
+/* Slide 2: implant diagram */
+.ci-diagram { width: 100%; height: auto; margin-bottom: 6px; }
+.ci-diagram .box { fill: var(--soft); stroke: var(--line); stroke-width: 1.5; }
+.ci-diagram .wave { fill: none; stroke: var(--none); stroke-width: 3; }
+.ci-diagram .bands rect { fill: #d6e4f7; stroke: #a9c4ea; }
+.ci-diagram .env path { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.ci-diagram .cochlea { fill: none; stroke: #c9a27e; stroke-width: 5; stroke-linecap: round; }
+.ci-diagram .electrodes circle { fill: var(--wiener); }
+.ci-diagram .arrow { stroke: #555; stroke-width: 2; }
+.ci-diagram .lbl { font-size: 15px; fill: var(--muted); text-anchor: middle; font-family: var(--r-main-font); }
+ul.tight { font-size: 0.82em; margin: 6px 0 0 1em; }
+ul.tight li { margin-bottom: 6px; }
+.spectro { width: 100%; display: block; border-radius: 6px; }
+
+/* Listening slides */
+.listen-rows { display: flex; flex-direction: column; gap: 14px; margin: 14px 0 16px; }
+.listen-row { display: grid; grid-template-columns: 64px 150px 300px 1fr; gap: 16px; align-items: center;
+  background: var(--soft); border-radius: 12px; padding: 10px 16px; }
+.play { width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--accent); color: #fff;
+  font-size: 22px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.play.on { background: var(--hurt); }
+.lr-label { font-size: 0.72em; line-height: 1.25; }
+.lr-label span { color: var(--muted); }
+.spectro-sm { width: 300px; border-radius: 4px; display: block; }
+.trans { font-size: 0.68em; line-height: 1.45; font-family: Georgia, serif; }
+.w.ok { color: var(--ink); }
+.w.sub, .w.ins { color: #d0342c; font-weight: 700; }
+.w.del { color: #d0342c; text-decoration: line-through; opacity: .6; }
+.nerr { display: inline-block; margin-left: 8px; font-family: var(--r-main-font); font-size: 0.85em; font-weight: 700;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; color: var(--muted); }
+
+/* Slide 4: 2 × 2 grid */
+.grid22 { display: grid; grid-template-columns: 150px 1fr 1fr; grid-template-rows: auto 1fr 1fr auto; gap: 10px; font-size: 0.7em; }
+.gh { font-weight: 700; text-align: center; padding: 6px; border-bottom: 2px solid var(--line); }
+.gr { font-weight: 700; display: flex; align-items: center; color: var(--muted); }
+.cell { background: var(--soft); border-radius: 10px; padding: 12px 16px; }
+.cell p { margin: 0 0 6px; }
+.cell .ref { font-weight: 700; margin-top: 4px; }
+.pub { display: inline-block; font-size: 0.75em; font-weight: 700; background: var(--accent); color: #fff; border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+.pub2 { display: inline-block; font-size: 0.75em; font-weight: 600; background: #e2e5ea; color: var(--muted); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+.gap-arrow { grid-column: 2 / 4; border: 2px dashed var(--wiener); border-radius: 10px; padding: 10px; text-align: center; color: var(--hurt); font-size: 1.05em; position: relative; }
+
+/* Slide 5 */
+.question { font-size: 1.12em; line-height: 1.35; border-left: 6px solid var(--accent); padding: 8px 0 8px 22px; margin: 26px 0 30px !important; }
+ol.hyp { list-style: none; margin: 0; font-size: 0.78em; }
+ol.hyp li { background: var(--soft); border-radius: 10px; padding: 10px 16px; margin-bottom: 10px; }
+
+/* Slide 6: chain */
+.chain { display: flex; align-items: stretch; gap: 6px; margin-top: 20px; }
+.step { flex: 1 1 0; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.step .sh { background: var(--soft); font-weight: 700; text-align: center; padding: 8px 4px; font-size: 0.72em; }
+.step .sb { padding: 10px 8px; font-size: 0.6em; text-align: center; line-height: 1.45; }
+.step.hl { border-color: var(--accent); }
+.step.hl .sh { background: var(--accent); color: #fff; }
+.ar { display: flex; align-items: center; color: var(--muted); font-size: 0.9em; }
+.me { display: inline-block; font-size: 0.8em; font-weight: 700; color: var(--hurt); border: 1px solid var(--hurt); border-radius: 4px; padding: 0 5px; margin-top: 3px; }
+
+/* Results */
+.fig { width: 100%; display: block; }
+.res-card { border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 0.74em; }
+.res-card p { margin: 0 0 4px; }
+.res-card.hurt { background: var(--hurt-bg); border-left: 6px solid var(--hurt); }
+.res-card.help { background: var(--help-bg); border-left: 6px solid var(--help); }
+.rc-h { font-weight: 800; text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.05em; color: var(--muted); }
+.rc-s { color: var(--muted); font-size: 0.9em; }
+.bars { margin-top: 8px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr; white-space: nowrap; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.85em; }
+.bar-row span { color: var(--muted); }
+.bar { background: var(--wiener); color: #fff; font-weight: 700; border-radius: 4px; padding: 1px 6px; white-space: nowrap; min-width: 60px; box-sizing: border-box; }
+
+/* Slides 7 and 9: absolute WER (common 0–110 % scale) */
+.col-57 { flex: 0 0 56%; } .col-43 { flex: 1 1 0; min-width: 0; }
+.wb-title { font-weight: 700; font-size: 0.68em; margin: 6px 0 10px !important; }
+.wb-group { border-radius: 10px; padding: 8px 12px 6px; margin-bottom: 10px; }
+.wb-group.hurt { background: var(--hurt-bg); border-left: 5px solid var(--hurt); }
+.wb-group.help { background: var(--help-bg); border-left: 5px solid var(--help); }
+.wb-group.mixed { background: var(--soft); border-left: 5px solid var(--muted); }
+.wb-h { font-weight: 800; font-size: 0.56em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); margin: 0 0 6px !important; }
+.wb-h span { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+.wb-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 0.56em; }
+.wb-l { color: var(--muted); font-weight: 600; }
+.wb-track { position: relative; height: 22px; display: flex; align-items: center; }
+.wb-bar { height: 100%; border-radius: 3px; }
+.wb-row.none .wb-bar { background: var(--none); }
+.wb-row.wiener .wb-bar { background: var(--wiener); }
+.wb-row.dfn3 .wb-bar { background: var(--dfn3); }
+.wb-v { margin-left: 8px; font-weight: 700; white-space: nowrap; }
+.wb-v em { font-style: normal; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.wb-v.in { position: absolute; left: 0; margin-left: 8px; color: #fff; }
+.wb-v.in em { color: rgba(255,255,255,.85); }
+.wb-note { font-size: 0.56em; color: var(--ink); margin: 0 0 6px !important; line-height: 1.35; }
+.wb-note.muted { color: var(--muted); margin-bottom: 12px !important; }
+
+/* Slide 3: four sounds, more compact */
+.listen-rows.four { gap: 10px; margin-top: 10px; }
+.listen-rows.four .listen-row { padding: 6px 16px; }
+.listen-rows.four .play { width: 48px; height: 48px; font-size: 19px; }
+.listen-rows.four .spectro-sm { width: 260px; }
+.listen-rows.four .listen-row { grid-template-columns: 56px 130px 260px 1fr; }
+
+/* Slide 10 */
+table.agree { width: 100%; border-collapse: collapse; font-size: 0.64em; margin-bottom: 8px; }
+table.agree th { text-align: left; color: var(--muted); border-bottom: 2px solid var(--line); padding: 6px 8px; }
+table.agree td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+table.agree td:first-child { font-weight: 700; white-space: nowrap; }
+.cite { color: var(--muted); font-size: 0.85em; }
+td.ok { color: var(--help); font-weight: 800; font-size: 1.2em; }
+td.ko { color: var(--hurt); font-weight: 800; font-size: 1.2em; }
+.limits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; font-size: 0.6em; }
+.limits > div { background: var(--soft); border-top: 4px solid var(--wiener); border-radius: 8px; padding: 10px 12px; }
+.limits span { color: var(--muted); }
+
+/* Conclusion */
+ul.concl { font-size: 0.85em; margin: 10px 0 0 1em; }
+ul.concl li { margin-bottom: 10px; }
+.hurt-t { color: var(--hurt); font-weight: 700; }
+.help-t { color: var(--help); font-weight: 700; }
+.takeaway { font-size: 1.05em; background: var(--soft); border-left: 6px solid var(--accent); border-radius: 0 12px 12px 0; padding: 18px 24px; margin: 26px 0 !important; }
+.thanks { font-size: 1.1em; font-weight: 700; color: var(--accent); margin-top: 30px !important; }
+
+/* References */
+.refs ol { font-size: 0.5em; line-height: 1.4; }
+.refs li { margin-bottom: 5px; }
+
+/* PDF printing (fallback): ?print-pdf */
+@media print { .play { display: none; } }
+
+/* ===== Vertical layout: the content fills and centres in the space below the title ===== */
+.reveal .slides > section { flex-direction: column; }
+.reveal .slides > section > h2 { flex: 0 0 auto; }
+.reveal .slides > section > .body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center;
+  padding-bottom: 28px; min-height: 0; }
+
+/* Slide 4: larger grid */
+.grid22 { font-size: 0.82em; gap: 14px; grid-template-columns: 170px 1fr 1fr; }
+.cell { padding: 16px 20px; }
+.cell p { margin-bottom: 8px; }
+.gap-arrow { padding: 14px; }
+
+/* Slide 5 */
+.question { font-size: 1.3em; margin: 0 0 40px !important; }
+ol.hyp { font-size: 0.9em; }
+ol.hyp li { padding: 14px 20px; margin-bottom: 14px; }
+
+/* Slide 6 */
+.step .sh { font-size: 0.85em; padding: 12px 4px; }
+.step .sb { font-size: 0.72em; padding: 16px 8px; }
+.ar { font-size: 1.1em; }
+.mt { margin-top: 40px; }
+.boxed { font-size: 0.92em; padding: 22px 26px; }
+.big-num { font-size: 2.6em; }
+
+/* Slides 7 and 9: figure and bars centred */
+.body > .cols { align-items: center; }
+.wb-title { font-size: 0.75em; }
+.wb-h { font-size: 0.62em; }
+.wb-row { font-size: 0.62em; margin-bottom: 7px; }
+.wb-track { height: 26px; }
+.wb-group { padding: 10px 14px 8px; margin-bottom: 14px; }
+.wb-note { font-size: 0.6em; }
+
+/* Slide 10 */
+table.agree { font-size: 0.74em; margin-bottom: 12px; }
+table.agree td { padding: 10px 8px; }
+.limits { font-size: 0.68em; margin-top: 22px; gap: 14px; }
+.limits > div { padding: 14px; }
+
+/* Slide 11 */
+ul.concl { font-size: 1em; }
+ul.concl li { margin-bottom: 14px; }
+.takeaway { font-size: 1.22em; padding: 24px 30px; margin: 34px 0 !important; }
+.body .caption { font-size: 0.78em; }
+.thanks { font-size: 1.3em; margin-top: 40px !important; }
+
+/* Listening slides: a little more room */
+.listen-rows { gap: 18px; }
+
+/* Adjustments after review: slides 4 and 10 overflowed, slide 8 too small */
+.grid22 { font-size: 0.76em; gap: 12px; }
+.cell { padding: 12px 18px; }
+table.agree { font-size: 0.7em; }
+table.agree td { padding: 8px 8px; }
+.limits { font-size: 0.64em; margin-top: 16px; }
+.listen-rows:not(.four) .listen-row { grid-template-columns: 70px 190px 380px 1fr; padding: 14px 18px; }
+.listen-rows:not(.four) .spectro-sm { width: 380px; }
+.listen-rows:not(.four) .play { width: 62px; height: 62px; font-size: 24px; }
+.listen-rows:not(.four) .lr-label { font-size: 0.85em; }
+.listen-rows:not(.four) .trans { font-size: 0.76em; }
+/* The reveal theme sets margin:auto on tables: in a flex column this pushes the table down */
+.reveal table.agree { margin: 0 0 12px; }
+table.agree { font-size: 0.78em; }
+table.agree td { padding: 10px 8px; }
+.sub-h { font-weight: 800; font-size: 0.62em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--hurt); margin: 22px 0 8px !important; }
+.limits { font-size: 0.7em; margin-top: 0; }
+
+/* Slide 2: implant chain (figures drawn from the vocoder) */
+.ci-chain { display: flex; align-items: stretch; gap: 6px; }
+.ci-step { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; }
+.ci-step:first-child { flex: 0 0 150px; }
+.ci-img { height: 215px; width: 100%; display: flex; align-items: center; justify-content: center;
+  background: var(--soft); border-radius: 12px; padding: 8px; box-sizing: border-box; }
+.ci-img img { max-height: 100%; max-width: 100%; display: block; }
+.ci-sound svg { width: 110px; }
+.ci-lbl { font-size: 0.6em; text-align: center; margin: 6px 0 0 !important; line-height: 1.25; color: var(--muted); }
+.ci-lbl b { color: var(--ink); }
+.ci-ar { display: flex; align-items: center; padding-bottom: 46px; color: var(--muted); font-size: 1em; }
+.ci-bottom { margin-top: 22px; align-items: center; }
+.ci-points { flex: 0 0 37%; }
+.ci-points ul.tight { font-size: 0.74em; margin-left: 1em; }
+.ci-points .sublabel { font-size: 0.6em; margin-top: 10px !important; }
+.ci-spectros { flex: 1 1 0; display: flex; gap: 12px; }
+.ci-spectros img { width: 50%; min-width: 0; display: block; }
+
+/* ===== Effect pills (slides 4 and 10) ===== */
+.pill { display: inline-block; border-radius: 999px; padding: 1px 12px; font-weight: 700; font-size: 0.9em; line-height: 1.5; white-space: nowrap; }
+.pill.help { background: var(--help-bg); color: var(--help); border: 1.5px solid #9fd8c0; }
+.pill.hurt { background: var(--hurt-bg); color: var(--hurt); border: 1.5px solid #efb9a3; }
+.pill.none { background: #eceef1; color: #5b6068; border: 1.5px solid #d3d6db; }
+.pill.info { background: #e6eefb; color: var(--accent); border: 1.5px solid #b7cbee; }
+
+/* Slide 4: reference cards */
+.grid22 { font-size: 0.66em; gap: 12px; grid-template-columns: 130px 1fr 1fr; }
+.cell { padding: 12px 16px; }
+.cell.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cell.two .rf + .rf { border-left: 1px solid var(--line); padding-left: 14px; }
+.rf p { margin: 0 0 5px !important; }
+.rf .ref { font-size: 1.05em; }
+.rf .setup { color: var(--muted); font-size: 0.9em; }
+.rf .out { font-size: 0.95em; }
+.gr { font-size: 1.05em; }
+.gh { font-size: 1.1em; }
+.gap-arrow { font-size: 1.15em; }
+
+/* Slide 6: bottom row */
+.m-bottom { align-items: stretch; gap: 20px; }
+.m-box { flex: 1 1 0; background: var(--soft); border-radius: 12px; padding: 16px 20px; }
+.m-title { font-weight: 800; font-size: 0.56em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px !important; }
+.eq { display: flex; align-items: flex-start; gap: 8px; }
+.eq > div:not(.eq-op) { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1 1 0; }
+.eq-n { font-size: 1.25em; font-weight: 800; line-height: 1.1; }
+.eq-n.acc { color: var(--accent); }
+.eq-l { font-size: 0.44em; color: var(--muted); line-height: 1.3; margin-top: 4px; }
+.eq-op { font-size: 1em; color: var(--muted); padding-top: 2px; }
+.formula { font-size: 0.85em; font-weight: 700; text-align: center; margin: 4px 0 12px !important; }
+.formula sub { font-weight: 400; font-size: 0.6em; color: var(--muted); }
+.scale { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 0.56em; border-radius: 8px; overflow: hidden; }
+.sc-help { background: var(--help-bg); color: var(--help); padding: 8px 10px; text-align: left; }
+.sc-hurt { background: var(--hurt-bg); color: var(--hurt); padding: 8px 10px; text-align: right; }
+.sc-zero { background: var(--ink); color: #fff; font-weight: 800; padding: 8px 12px; }
+.example { font-size: 0.56em; color: var(--muted); text-align: center; margin: 12px 0 0 !important; }
+
+/* Slide 10: humans vs. Whisper comparison */
+.cmp { display: grid; grid-template-columns: 210px 1fr 1fr 50px; font-size: 0.68em; align-items: center; }
+.cmp > div { padding: 9px 10px; border-bottom: 1px solid var(--line); }
+.cmp-h { font-weight: 800; color: var(--ink); border-bottom: 2px solid var(--line) !important; font-size: 1em; }
+.cmp-h span { font-weight: 400; color: var(--muted); }
+.cmp-c { color: var(--muted); line-height: 1.25; font-size: 0.92em; }
+.cmp-c b { color: var(--ink); }
+.cmp-v .cite { color: var(--muted); font-size: 0.85em; margin-left: 6px; }
+.cmp-ok { font-size: 1.5em; font-weight: 800; text-align: center; }
+.cmp-ok.ok { color: var(--help); } .cmp-ok.ko { color: var(--hurt); }
+.cmp-note { margin-top: 10px !important; }
+/* Adjustments after screenshot review */
+.grid22 { grid-template-columns: 130px 1fr 1.3fr; }
+.body > .cols.m-bottom { align-items: stretch; }
+.eq-l { font-size: 0.52em; }
+.eq-n { font-size: 1.4em; }
+.scale, .example { font-size: 0.62em; }
+.cmp { align-items: stretch; font-size: 0.72em; }
+.cmp > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; }
+.cmp-h, .cmp-ok { justify-content: flex-start; }
+.cmp-ok { justify-content: center; }
+.cmp-c, .cmp-h { flex-direction: column; align-items: flex-start !important; justify-content: center; }
+.cmp-v { gap: 4px 8px !important; }
+.cmp-v .cite { margin-left: 0; }
+.cmp-h { display: block !important; padding: 6px 10px !important; }
+.cmp > div { padding: 7px 10px; }
+.cmp { font-size: 0.68em; }
+.cmp-note { margin-top: 8px !important; margin-bottom: 0 !important; }
+
+/* Slide 4: the two denoisers */
+.dn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 4px; }
+.dn-col { background: var(--soft); border-radius: 12px; padding: 12px 14px; border-top: 5px solid var(--none); min-width: 0; }
+.dn-col.wiener { border-top-color: var(--wiener); }
+.dn-col.dfn3 { border-top-color: var(--dfn3); }
+.dn-h { font-weight: 800; font-size: 0.72em; margin: 0 0 8px !important; }
+.dn-h span { font-weight: 600; font-size: 0.8em; color: var(--muted); margin-left: 6px; }
+.dn-col img { width: 100%; display: block; border-radius: 4px; margin-bottom: 10px; }
+.dn-txt p { font-size: 0.58em; margin: 0 0 6px !important; line-height: 1.35; }
+.dn-txt .dn-ref { color: var(--muted); font-size: 0.5em; margin-top: 8px !important; }
+.dn-bottom { text-align: center; font-size: 0.8em; margin: 18px 0 0 !important; color: var(--hurt); }
+
+/* Slide 6: question + hypotheses table */
+.question { font-size: 1.15em; margin: 0 0 14px !important; }
+.q-sub { font-size: 0.68em; color: var(--muted); padding-left: 28px; margin: 0 0 6px !important; }
+.q-sub sub { font-size: 0.65em; }
+.q-sub b { color: var(--ink); }
+.hyp-h { color: var(--accent) !important; margin-top: 22px !important; }
+.hgrid { display: grid; grid-template-columns: 130px 1fr 1fr; gap: 10px; font-size: 0.66em; }
+.hgrid .gh { font-size: 1.05em; }
+.hgrid .gr { font-size: 1em; }
+.hgrid .cell { padding: 12px 16px; }
+.hgrid .pill { margin: 0 4px 4px 0; }
+.hn { display: inline-block; font-weight: 800; font-size: 0.85em; color: var(--accent); margin-left: 4px; }
+.hw { color: var(--muted); font-size: 0.9em; margin: 4px 0 0 !important; }
+
+/* Slide 11: four limitations */
+.limits { grid-template-columns: repeat(4, 1fr); }
+/* Adjustments after screenshot review: slides 4 and 6 slightly larger */
+.dn-h { font-size: 0.82em; }
+.dn-txt p { font-size: 0.66em; }
+.dn-txt .dn-ref { font-size: 0.56em; }
+.dn-bottom { font-size: 0.9em; margin-top: 22px !important; }
+.hgrid { font-size: 0.74em; gap: 12px; }
+.hgrid .cell { padding: 14px 18px; }
+.dn-h span { display: block; margin: 2px 0 0; }
