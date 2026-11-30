@@ -1,0 +1,73 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts   % needed for \thanks in conference mode
+\usepackage{cite}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance}
+
+\begin{document}
+
+\title{Opposite Effects of Noise Reduction on Whisper for Natural Speech and Cochlear Implant Simulations}
+
+\author{\IEEEauthorblockN{Loup Benois\thanks{Seminar work for the course Computer-Based Sound Production, Faculty of Computer and Information Science, University of Ljubljana, November 2026. Code, results and slides: \url{https://github.com/loulliam/denoising-cochlear-implant-whisper}.\newline
+AI use: Claude (Anthropic) helped me find and understand the articles. For the code, I asked it how to implement some functions and to explain its suggestions, then wrote the code myself with autocompletion. It also helped me correct and rephrase this paper for clarity and to meet the course's word limit.}}
+\IEEEauthorblockA{T\'el\'ecom SudParis, Institut Polytechnique de Paris, France\\
+Exchange semester at the Faculty of Computer and Information Science,\\
+University of Ljubljana, Slovenia\\
+Email: loup.benois@telecom-sudparis.eu}}
+
+\maketitle
+
+\begin{abstract}
+\input{sec/0-abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+cochlear implant simulation, noise vocoder, speech enhancement, automatic speech recognition, word error rate
+\end{IEEEkeywords}
+
+\section{Introduction}
+\input{sec/1-intro}
+
+% Declared here, before Section II, so that it floats to the top of page 2, after its first call.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_contrasts.pdf}
+\caption{WER change due to denoising (denoiser minus none, percentage points), per vocoder channel count and without vocoder (unvoc.); Whisper small.en, +5~dB SNR. Bars: 95\% confidence intervals.}
+\label{fig:contrasts}
+\end{figure*}
+
+\section{Background and Related Work}
+\input{sec/2-related}
+
+\section{Contribution}
+\subsection{Method}
+\input{sec/3a-method}
+\subsection{Results}
+\input{sec/3b-results}
+\subsection{Discussion}
+\input{sec/3c-discussion}
+
+\section{Conclusions}
+\input{sec/4-conclusions}
+
+\balance
+\begin{thebibliography}{11}
+\bibitem{goehring} T. Goehring, F. Bolner, J. J. M. Monaghan, B. van Dijk, A. Zarowski, and S. Bleeck, ``Speech enhancement based on neural networks improves speech intelligibility in noise for cochlear implant users,'' \textit{Hear. Res.}, vol. 344, pp. 183--194, Feb. 2017, doi: 10.1016/j.heares.2016.11.012.
+\bibitem{lai} Y.-H. Lai, F. Chen, S.-S. Wang, X. Lu, Y. Tsao, and C.-H. Lee, ``A deep denoising autoencoder approach to improving the intelligibility of vocoded speech in cochlear implant simulation,'' \textit{IEEE Trans. Biomed. Eng.}, vol. 64, no. 7, pp. 1568--1578, Jul. 2017, doi: 10.1109/TBME.2016.2613960.
+\bibitem{sinha} R. Sinha and M. Azadpour, ``Employing deep learning model to evaluate speech information in acoustic simulations of cochlear implants,'' \textit{Sci. Rep.}, vol. 14, Art. no. 24056, Oct. 2024, doi: 10.1038/s41598-024-73173-6.
+\bibitem{loizou} P. C. Loizou and G. Kim, ``Reasons why current speech-enhancement algorithms do not improve speech intelligibility and suggested solutions,'' \textit{IEEE Trans. Audio, Speech, Lang. Process.}, vol. 19, no. 1, pp. 47--56, Jan. 2011, doi: 10.1109/TASL.2010.2045180.
+\bibitem{iwamoto} K. Iwamoto, T. Ochiai, M. Delcroix, R. Ikeshita, H. Sato, S. Araki, and S. Katagiri, ``How bad are artifacts?: Analyzing the impact of speech enhancement errors on ASR,'' in \textit{Proc. Interspeech}, 2022, pp. 5418--5422, doi: 10.21437/Interspeech.2022-318.
+\bibitem{panayotov} V. Panayotov, G. Chen, D. Povey, and S. Khudanpur, ``Librispeech: An ASR corpus based on public domain audio books,'' in \textit{Proc. IEEE ICASSP}, 2015, pp. 5206--5210, doi: 10.1109/ICASSP.2015.7178964.
+\bibitem{scalart} P. Scalart and J. V. Filho, ``Speech enhancement based on a priori signal to noise estimation,'' in \textit{Proc. IEEE ICASSP}, 1996, vol. 2, pp. 629--632, doi: 10.1109/ICASSP.1996.543199.
+\bibitem{dfn3} H. Schr\"{o}ter, T. Rosenkranz, A. N. Escalante-B., and A. Maier, ``DeepFilterNet: Perceptually motivated real-time speech enhancement,'' Interspeech 2023 Show and Tell, 2023, arXiv:2305.08227.
+\bibitem{shannon} R. V. Shannon, F.-G. Zeng, V. Kamath, J. Wygonski, and M. Ekelid, ``Speech recognition with primarily temporal cues,'' \textit{Science}, vol. 270, no. 5234, pp. 303--304, Oct. 1995, doi: 10.1126/science.270.5234.303.
+\bibitem{greenwood} D. D. Greenwood, ``A cochlear frequency-position function for several species---29 years later,'' \textit{J. Acoust. Soc. Am.}, vol. 87, no. 6, pp. 2592--2605, Jun. 1990, doi: 10.1121/1.399052.
+\bibitem{radford} A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever, ``Robust speech recognition via large-scale weak supervision,'' in \textit{Proc. ICML}, PMLR, vol. 202, 2023, pp. 28492--28518.
+\end{thebibliography}
+
+\end{document}

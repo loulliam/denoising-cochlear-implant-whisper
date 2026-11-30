@@ -1,0 +1,12 @@
+I used 60 LibriSpeech test-clean sentences~\cite{panayotov} from 10 speakers. Speech-shaped noise (SSN) had the long-term spectrum of these sentences with random phase; eight-talker babble summed other speakers. Each sentence had its own noise sample, at a global SNR of +10, +5 (main) or 0~dB, or stayed in quiet.
+
+The Wiener filter~\cite{scalart}, implemented for this study, used a short-time Fourier transform (32~ms Hann windows, 75\% overlap). Its noise spectrum, measured on a 0.5~s noise-only lead-in preceding each mixture, stayed fixed; the a~priori SNR $\xi$ was decision-directed and the gain was $\xi/(1+\xi)$. DeepFilterNet3 (DFN3)~\cite{dfn3}, a pretrained neural denoiser, ran with default settings.
+
+After denoising and lead-in removal, each signal was left unvocoded or passed through a noise vocoder~\cite{shannon}, also implemented here: a filter bank of 4 to 22 bands from 188 to 7,000~Hz, spaced along the cochlea with Greenwood's function~\cite{greenwood}, like critical bands. In each band, the Hilbert envelope, i.e., the magnitude of the analytic signal, smoothed at 160~Hz, modulated band-limited noise. The main condition is eight channels, as in~\cite{lai}. Whisper small.en~\cite{radford} transcribed each level-normalized signal, with the smaller base.en as a control at +5~dB and in quiet. The WER counts substitutions, deletions and insertions, summed over sentences, per reference word.
+
+A contrast is the WER with a denoiser minus the WER without it, in percentage points (hereafter points); negative means that the denoiser helps. Brackets give 95\% confidence intervals (paired bootstrap over sentences, checked over speakers); significant means that the interval excludes zero, without correction for multiple comparisons. Before the measurements, I fixed all settings and three hypotheses (H1 based on~\cite{goehring,lai}, H3 on~\cite{iwamoto}):
+\begin{itemize}
+\item[\textit{H1:}] In stationary noise, both denoisers reduce the WER from 8 channels upward, and DFN3 performs at least as well as the Wiener filter.
+\item[\textit{H2:}] In babble (vocoded speech), the Wiener filter brings almost nothing, because its noise estimate assumes a stable noise; DFN3 brings a smaller gain than in SSN.
+\item[\textit{H3:}] On unvocoded speech, the denoisers do not help, or even degrade performance: Whisper is already robust, and denoising introduces artifacts.
+\end{itemize}
