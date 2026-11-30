@@ -171,8 +171,8 @@ The unit tests and the linter run without any data: `pip install pytest ruff && 
 ## Use of AI tools
 
 Claude (Anthropic) helped me find and understand the articles. For the code, I asked it how to implement some
-functions and to explain its suggestions, then wrote the code myself with autocompletion; it also helped me
-correct and rephrase the paper. The experimental design, the analysis and the conclusions are mine. This public
+functions and to explain its suggestions, then wrote the code myself, with only the standard (non-AI) autocompletion
+of my editor; it also helped me correct and rephrase the paper. The experimental design, the analysis and the conclusions are mine. This public
 version of the repository was prepared with Claude's help after the course ended: translation of my code comments
 from French, restructuring of the scripts (shared module, command-line arguments, unit tests, checked to give
 identical results), README and packaging.
