@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noise Reduction and CI Simulation</title>
+<title>Opposite Effects of Noise Reduction on Whisper for Natural Speech and Cochlear Implant Simulations</title>
+<meta name="description" content="Does a denoiser help or hurt a speech recognizer, with and without a cochlear implant simulation? Slides with audio demos: the effect of denoising on Whisper reverses sign through a noise vocoder.">
+<meta name="author" content="Loup Benois">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Opposite Effects of Noise Reduction on Whisper for Natural Speech and Cochlear Implant Simulations">
+<meta property="og:description" content="Does a denoiser help or hurt a speech recognizer, with and without a cochlear implant simulation? Slides with audio demos: the effect of denoising on Whisper reverses sign through a noise vocoder.">
+<meta property="og:url" content="https://loulliam.github.io/denoising-cochlear-implant-whisper/">
+<meta property="og:image" content="https://loulliam.github.io/denoising-cochlear-implant-whisper/assets/fig/contrast_ssn.png">
 <link rel="stylesheet" href="vendor/reveal/dist/reset.css">
 <link rel="stylesheet" href="vendor/reveal/dist/reveal.css">
 <link rel="stylesheet" href="vendor/reveal/dist/theme/white.css">
@@ -17,8 +24,10 @@
   <p class="kicker">Computer-Based Sound Production · Seminar work</p>
   <h1>Opposite Effects of Noise Reduction on Whisper<br>for Natural Speech and Cochlear Implant Simulations</h1>
   <p class="author">Loup Benois</p>
-  <p class="meta">Faculty of Computer and Information Science, University of Ljubljana · 20 November 2026</p>
-  <aside class="notes"><p>⏱ end at 0:10</p><ul><li>Hello, name, topic: noise reduction for CI, and <b>how we test it</b></li></ul></aside>
+  <p class="meta">Télécom SudParis, Institut Polytechnique de Paris<br>Exchange semester at the Faculty of Computer and Information Science, University of Ljubljana · 20 November 2026</p>
+  <p class="meta repo">Code, data and paper: <a href="https://github.com/loulliam/denoising-cochlear-implant-whisper">github.com/loulliam/denoising-cochlear-implant-whisper</a></p>
+  <p class="meta pdf-only">Audio demos in the live version: <a href="https://loulliam.github.io/denoising-cochlear-implant-whisper/">loulliam.github.io/denoising-cochlear-implant-whisper</a></p>
+  <aside class="notes"><ul><li>Hello, name, topic: noise reduction for CI, and <b>how we test it</b></li></ul></aside>
 </section>
 
 <!-- ============ 2. THE PROBLEM ============ -->
@@ -63,14 +72,14 @@
     </div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 1:10</p><ul><li>👉 the chain, left to right: mic → filter bank → envelope → electrodes</li><li>filter bank: 8 bands, <b>narrow low / wide high</b> (like the cochlea)</li><li>👉 the purple curve: <b>envelope = kept</b>, fast oscillation = fine structure = <b>lost</b></li><li>electrodes: one per band, high at the base, low at the apex</li><li>👉 the spectrograms: time →, frequency ↑; harmonics = pitch → <b>gone</b></li><li>→ no pitch → hard to separate voice from noise → <b>noise = main problem</b></li><li>vocoder = same processing → simulation with normal-hearing listeners</li></ul></aside>
+  <aside class="notes"><ul><li>👉 the chain, left to right: mic → filter bank → envelope → electrodes</li><li>filter bank: 8 bands, <b>narrow low / wide high</b> (like the cochlea)</li><li>👉 the purple curve: <b>envelope = kept</b>, fast oscillation = fine structure = <b>lost</b></li><li>electrodes: one per band, high at the base, low at the apex</li><li>👉 the spectrograms: time →, frequency ↑; harmonics = pitch → <b>gone</b></li><li>→ no pitch → hard to separate voice from noise → <b>noise = main problem</b></li><li>vocoder = same processing → simulation with normal-hearing listeners</li></ul></aside>
 </section>
 
 <!-- ============ 3. LISTENING 1 ============ -->
 <section>
-  <h2>Listen: what reaches an implant user</h2>
+  <h2>Listen: speech through an implant simulation</h2>
   <div class="body">
-  <p class="caption">One LibriSpeech sentence · noise: 8-talker babble at +5 dB · under each sound: what <b>Whisper</b> transcribed (errors in red)</p>
+  <p class="caption">One LibriSpeech sentence · noise: 8-talker babble at +5 dB · under each sound: what <b>Whisper</b> transcribed (wrong or inserted words in red, missed words struck through)</p>
   <div class="listen-rows four">
     <div class="listen-row" data-sound="01_clean">
       <button class="play" aria-label="Play">▶</button>
@@ -98,7 +107,7 @@
     </div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 2:10</p><ul><li>🔊 01 natural → 🔊 02 vocoded : "still understandable"</li><li>👉 under each sound, what Whisper wrote</li><li>🔊 09 natural + babble: 2 errors</li><li>🔊 10 vocoded + babble: <b>"we must be a prophet of god"</b>, 18 errors / 15 words</li><li>transition: <b>"This is where a denoiser should help. But how do we know?"</b></li></ul></aside>
+  <aside class="notes"><ul><li>🔊 01 natural → 🔊 02 vocoded : "still understandable"</li><li>👉 under each sound, what Whisper wrote</li><li>🔊 09 natural + babble: 2 errors</li><li>🔊 10 vocoded + babble: <b>"we must be a prophet of god"</b>, 18 errors / 15 words</li><li>transition: <b>"This is where a denoiser should help. But how do we know?"</b></li></ul></aside>
 </section>
 
 <!-- ============ 4. THE TWO DENOISERS ============ -->
@@ -139,7 +148,7 @@
   </div>
   <p class="dn-bottom">Both can also distort the voice: <b>artifacts</b></p>
   </div>
-  <aside class="notes"><p>⏱ end at 2:45</p><ul><li>👉 3 spectrograms: noisy → Wiener → DFN3</li><li>shared: one gain per cell, keep speech / cut noise</li><li>Wiener: <b>my code</b>, noise measured <b>once</b> at the start → fine for stationary, not babble · 👉 speckles = musical noise</li><li>DFN3: pretrained network, adapts every 10 ms, made for natural speech</li><li><b>"Both can also distort the voice: artifacts."</b> → "How do we know whether they help?"</li></ul></aside>
+  <aside class="notes"><ul><li>👉 3 spectrograms: noisy → Wiener → DFN3</li><li>shared: one gain per cell, keep speech / cut noise</li><li>Wiener: <b>my code</b>, noise measured <b>once</b> at the start → fine for stationary, not babble · 👉 speckles = musical noise</li><li>DFN3: pretrained network, adapts every 10 ms, made for natural speech</li><li><b>"Both can also distort the voice: artifacts."</b> → "How do we know whether they help?"</li></ul></aside>
 </section>
 
 <!-- ============ 5. RELATED WORK ============ -->
@@ -161,7 +170,7 @@
     </div>
     <div class="cell two">
       <div class="rf">
-        <p class="ref">Goehring et al. 2017 <span class="pub">Elsevier</span></p>
+        <p class="ref">Goehring et al. 2017 <span class="pub">Hear. Res.</span></p>
         <p class="setup">14 CI users · 3 noises incl. babble</p>
         <p class="out"><span class="pill help">helps</span> neural network in the implant</p>
       </div>
@@ -173,7 +182,7 @@
       </div>
     </div>
 
-    <div class="gr">Speech<br>recogniser<br>(ASR)</div>
+    <div class="gr">Speech<br>recognizer<br>(ASR)</div>
     <div class="cell">
       <div class="rf">
         <p class="ref">Iwamoto et al. 2022 <span class="pub2">Interspeech</span></p>
@@ -190,13 +199,13 @@
         <p class="out"><span class="pill none">no denoiser tested</span></p>
       </div>
     </div>
-    <div class="gap-arrow"><span>Same denoiser, same listener, both columns → <b>no study</b> · this work</span></div>
+    <div class="gap-arrow"><span>Same denoiser, same listener, both columns → <b>no study found</b> · this work</span></div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 3:50</p><ul><li>3 ways: patients → vocoder + humans → speech recogniser (cost ↓, speed ↑)</li><li>👉 vocoded column: Goehring (14 CI users, neural net helps) · Lai (autoencoder &gt; Wiener, [Wiener &lt; nothing])</li><li>👉 natural column: Loizou &amp; Kim (Wiener: no gain)</li><li>👉 ASR row: Iwamoto (no gain, artifacts) · Sinha (Whisper ≈ humans, <b>no denoiser</b>)</li><li>👉 dashed box: <b>"same denoiser, same listener, both columns: nobody. That is my contribution."</b></li></ul></aside>
+  <aside class="notes"><ul><li>3 ways: patients → vocoder + humans → speech recognizer (cost ↓, speed ↑)</li><li>👉 vocoded column: Goehring (14 CI users, neural net helps) · Lai (autoencoder &gt; Wiener, [Wiener &lt; nothing])</li><li>👉 natural column: Loizou &amp; Kim (Wiener: no gain)</li><li>👉 ASR row: Iwamoto (no gain, artifacts) · Sinha (Whisper ≈ humans, <b>no denoiser</b>)</li><li>👉 dashed box: <b>"same denoiser, same listener, both columns: I found no study. That is my contribution."</b></li></ul></aside>
 </section>
 
-<!-- ============ 5. QUESTION + HYPOTHESES ============ -->
+<!-- ============ 6. QUESTION + HYPOTHESES ============ -->
 <section>
   <h2>Research question</h2>
   <div class="body">
@@ -215,10 +224,10 @@
     <div class="cell"><span class="pill none">Wiener ≈ nothing</span> <span class="pill help">DFN3 helps, less</span> <span class="hn">H2</span><p class="hw">Wiener assumes the noise does not change</p></div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 4:25</p><ul><li><b>"Does a denoiser help or hurt Whisper, and is the answer the same with and without the simulation?"</b></li><li>measured: with − without → does the sign reverse? if yes → natural-speech tests mislead</li><li>👉 the table, fixed <b>beforehand</b>: natural → no help (H3) · vocoded stationary → both help (H1) · vocoded babble → Wiener ≈ nothing (H2)</li></ul></aside>
+  <aside class="notes"><ul><li><b>"Does a denoiser help or hurt Whisper, and is the answer the same with and without the simulation?"</b></li><li>measured: with − without → does the sign reverse? if yes → natural-speech tests mislead</li><li>👉 the table, fixed <b>beforehand</b>: natural → no help (H3) · vocoded stationary → both help (H1) · vocoded babble → Wiener ≈ nothing (H2)</li></ul></aside>
 </section>
 
-<!-- ============ 6. METHOD ============ -->
+<!-- ============ 7. METHOD ============ -->
 <section>
   <h2>Experiment</h2>
   <div class="body">
@@ -260,10 +269,10 @@
     </div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 5:15</p><ul><li>👉 the chain: 60 sentences → noise (SSN / babble, 3 levels) → denoiser (none / Wiener / DFN3, slide 4) → vocoder (<b>my code</b>, none or 4–22 ch) → Whisper → WER</li><li>≈ 8,000 transcriptions</li><li>👉 the scale: contrast = with − without; <b>negative = helps</b></li><li>example: 52 % → 29 % = <b>−23 points</b></li></ul></aside>
+  <aside class="notes"><ul><li>👉 the chain: 60 sentences → noise (SSN / babble, 3 levels) → denoiser (none / Wiener / DFN3, slide 4) → vocoder (<b>my code</b>, none or 4–22 ch) → Whisper → WER</li><li>≈ 8,000 transcriptions</li><li>👉 the scale: contrast = with − without; <b>negative = helps</b></li><li>example: 52 % → 29 % = <b>−23 points</b></li></ul></aside>
 </section>
 
-<!-- ============ 7. RESULT SSN ============ -->
+<!-- ============ 8. RESULT SSN ============ -->
 <section>
   <h2>Stationary noise: the sign reverses</h2>
   <div class="body">
@@ -287,10 +296,10 @@
     </div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 6:15</p><ul><li>👉 right of the plot, natural: above 0 → <b>hurt</b>, +3 to +4</li><li>👉 left, vocoded: below 0 → <b>help</b>, DFN3 −23 at 8 ch</li><li><b>"The sign reverses, for both denoisers."</b> → H1 ✓ H3 ✓</li><li>👉 the bars: natural 7 % (little to gain, artifacts) vs vocoded 52 % (a lot to gain)</li></ul></aside>
+  <aside class="notes"><ul><li>👉 right of the plot, natural: above 0 → <b>hurt</b>, +3 to +4</li><li>👉 left, vocoded: below 0 → <b>help</b>, DFN3 −23 at 8 ch</li><li><b>"The sign reverses, for both denoisers."</b> → H1 ✓ H3 ✓</li><li>👉 the bars: natural 7 % (little to gain, artifacts) vs vocoded 52 % (a lot to gain)</li></ul></aside>
 </section>
 
-<!-- ============ 8. LISTENING 2 ============ -->
+<!-- ============ 9. LISTENING 2 ============ -->
 <section>
   <h2>Listen: the denoiser through the simulation</h2>
   <div class="body">
@@ -311,10 +320,10 @@
   </div>
   <p class="caption">Without the vocoder, same noise: no denoiser <b>0 errors</b> · DeepFilterNet3 <b>1 error</b> ("turner" → "ternum")</p>
   </div>
-  <aside class="notes"><p>⏱ end at 6:55</p><ul><li>🔊 06 no denoiser: 11 errors</li><li>🔊 08 DFN3: <b>4 errors, sentence is back</b></li><li>[natural: the denoiser added 1 error]</li></ul></aside>
+  <aside class="notes"><ul><li>🔊 06 no denoiser: 11 errors</li><li>🔊 08 DFN3: <b>4 errors, sentence is back</b></li><li>[natural: the denoiser added 1 error]</li></ul></aside>
 </section>
 
-<!-- ============ 9. BABBLE ============ -->
+<!-- ============ 10. BABBLE ============ -->
 <section>
   <h2>Babble: only DeepFilterNet3 reverses</h2>
   <div class="body">
@@ -340,15 +349,15 @@
     </div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 7:35</p><ul><li>DFN3 still reverses: +17 → −10</li><li>Wiener <b>does not</b>: hurts on both sides → H2 ✓</li><li>why (slide 4): noise measured once, babble changes → SNR gain 10 dB (SSN) vs 2.5 dB (babble)</li><li>[ranking reverses: Wiener looks better on natural, DFN3 far better vocoded]</li><li><b>"Testing without the simulation picks the wrong denoiser."</b></li></ul></aside>
+  <aside class="notes"><ul><li>DFN3 still reverses: +17 → −10</li><li>Wiener <b>does not</b>: hurts on both sides → H2 ✓</li><li>why (slide 4): noise measured once, babble changes → SNR gain 10 dB (SSN) vs 2.5 dB (babble)</li><li>[ranking reverses: Wiener looks better on natural, DFN3 far better vocoded]</li><li><b>"Testing without the simulation picks the wrong denoiser."</b></li></ul></aside>
 </section>
 
-<!-- ============ 10. PLAUSIBILITY + LIMITATIONS ============ -->
+<!-- ============ 11. PLAUSIBILITY + LIMITATIONS ============ -->
 <section>
   <h2>Is Whisper's verdict plausible?</h2>
   <div class="body">
   <div class="cmp">
-    <div class="cmp-h"></div><div class="cmp-h">Human listeners <span>(literature)</span></div><div class="cmp-h">Whisper <span>(this work)</span></div><div class="cmp-h"></div>
+    <div class="cmp-h"></div><div class="cmp-h">Human listeners <span>(literature)</span></div><div class="cmp-h">Whisper <span>(this work)</span></div><div class="cmp-h">Same direction?</div>
 
     <div class="cmp-c">Denoiser on<br><b>natural speech</b></div>
     <div class="cmp-v"><span class="pill none">no gain</span> <span class="cite">Loizou · Lai</span></div>
@@ -384,10 +393,10 @@
     <div><b>Limited material</b><br><span>1 Wiener, synthetic noises, 60 sentences</span></div>
   </div>
   </div>
-  <aside class="notes"><p>⏱ end at 8:20</p><ul><li>"Can we trust Whisper?" → 👉 the column of ✓: same direction as humans</li><li>natural: humans no gain / Whisper slight harm · vocoded : helps, neural &gt; Wiener (both)</li><li>✗ babble 0 dB: saturated (WER &gt; 100 %)</li><li><b>"Agreement on the direction, not the size."</b></li><li>limits, fast: not a patient · not an implant · smaller models · limited material</li></ul></aside>
+  <aside class="notes"><ul><li>"Can we trust Whisper?" → 👉 the column of ✓: same direction as humans</li><li>natural: humans no gain / Whisper slight harm · vocoded : helps, neural &gt; Wiener (both)</li><li>✗ babble 0 dB: saturated (WER &gt; 100 %)</li><li><b>"Agreement on the direction, not the size."</b></li><li>limits, fast: not a patient · not an implant · smaller models · limited material</li></ul></aside>
 </section>
 
-<!-- ============ 11. CONCLUSION ============ -->
+<!-- ============ 12. CONCLUSION ============ -->
 <section>
   <h2>Conclusion</h2>
   <div class="body">
@@ -395,14 +404,14 @@
     <li>Stationary noise: both denoisers <span class="hurt-t">hurt</span> Whisper on natural speech and <span class="help-t">help</span> it through the implant simulation</li>
     <li>Babble: only DeepFilterNet3 reverses</li>
   </ul>
-  <p class="takeaway">To evaluate a denoiser for implant users with a speech recogniser,<br><b>go through the simulation</b>, or you may reach the opposite conclusion.</p>
+  <p class="takeaway">To evaluate a denoiser for implant users with a speech recognizer,<br><b>go through the simulation</b>, or you may reach the opposite conclusion.</p>
   <p class="caption">Future work: listening test on a subset · Whisper large · adaptive Wiener filter</p>
   <p class="thanks">Thank you · Questions?</p>
   </div>
-  <aside class="notes"><p>⏱ end at 9:00</p><ul><li>SSN: hurt natural / help vocoded · babble: only DFN3</li><li><b>"Evaluate a denoiser for implant users through the simulation, or you may reach the opposite conclusion."</b></li><li>next: listening test, Whisper large, adaptive Wiener</li><li><b>"Thank you, I'm happy to take your questions."</b></li></ul></aside>
+  <aside class="notes"><ul><li>SSN: hurt natural / help vocoded · babble: only DFN3</li><li><b>"Evaluate a denoiser for implant users through the simulation, or you may reach the opposite conclusion."</b></li><li>next: listening test, Whisper large, adaptive Wiener</li><li><b>"Thank you, I'm happy to take your questions."</b></li></ul></aside>
 </section>
 
-<!-- ============ 12. REFERENCES ============ -->
+<!-- ============ 13. REFERENCES ============ -->
 <section class="refs">
   <h2>References</h2>
   <ol>
@@ -426,7 +435,10 @@
 <script src="vendor/reveal/plugin/notes/notes.js"></script>
 <script src="assets/transcriptions.js"></script>
 <script>
-// Coloured transcriptions: green = correct, red = substitution / insertion, struck through = missed word
+const query = new URLSearchParams(location.search);
+const pdfMode = query.has('pdf') || query.has('print-pdf');   // PDF export: no arrows or progress bar, audio note, no sound loaded
+if (pdfMode) document.body.classList.add('pdf');
+// Colored transcriptions: green = correct, red = substitution / insertion, struck through = missed word
 document.querySelectorAll('.listen-row').forEach(row => {
   const t = (window.TRANSCRIPTIONS || {})[row.dataset.sound];
   const box = row.querySelector('.trans');
@@ -437,7 +449,7 @@ document.querySelectorAll('.listen-row').forEach(row => {
 // Playback: one click starts the sound, another stops it; starting a sound stops the others
 const players = {};
 let playing = null;
-document.querySelectorAll('.listen-row').forEach(row => {
+if (!pdfMode) document.querySelectorAll('.listen-row').forEach(row => {
   const sound = row.dataset.sound, btn = row.querySelector('.play');
   const a = players[sound] || (players[sound] = new Audio(`assets/audio/${sound}.wav`));
   a.preload = 'auto';
@@ -449,7 +461,6 @@ document.querySelectorAll('.listen-row').forEach(row => {
   a.addEventListener('play',  () => document.querySelectorAll(`[data-sound="${sound}"] .play`).forEach(b => { b.textContent = '■'; b.classList.add('on'); }));
   a.addEventListener('pause', () => document.querySelectorAll(`[data-sound="${sound}"] .play`).forEach(b => { b.textContent = '▶'; b.classList.remove('on'); }));
 });
-const pdfMode = new URLSearchParams(location.search).has('pdf');   // ?pdf: no arrows or progress bar, for PDF export
 Reveal.initialize({
   controls: !pdfMode, progress: !pdfMode,
   width: 1280, height: 720, margin: 0.04, hash: true, slideNumber: 'c/t', center: false,

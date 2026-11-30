@@ -1,4 +1,4 @@
-/* Slide theme: colours taken from the figures (none = blue, Wiener = orange, DFN3 = green) */
+/* Slide theme: colors taken from the figures (none = blue, Wiener = orange, DFN3 = green) */
 :root {
   --ink: #23262b;
   --muted: #6b6f76;
@@ -167,11 +167,11 @@ ul.concl li { margin-bottom: 10px; }
 .thanks { font-size: 1.1em; font-weight: 700; color: var(--accent); margin-top: 30px !important; }
 
 /* References */
-.refs ol { font-size: 0.5em; line-height: 1.4; }
-.refs li { margin-bottom: 5px; }
+.refs ol { font-size: 0.66em; line-height: 1.45; }
+.refs li { margin-bottom: 9px; }
 
 /* PDF printing (fallback): ?print-pdf */
-@media print { .play { display: none; } }
+@media print { .play { visibility: hidden; } }   /* hidden but keeps its grid column */
 
 /* ===== Vertical layout: the content fills and centres in the space below the title ===== */
 .reveal .slides > section { flex-direction: column; }
@@ -298,7 +298,7 @@ table.agree td { padding: 10px 8px; }
 .example { font-size: 0.56em; color: var(--muted); text-align: center; margin: 12px 0 0 !important; }
 
 /* Slide 10: humans vs. Whisper comparison */
-.cmp { display: grid; grid-template-columns: 210px 1fr 1fr 50px; font-size: 0.68em; align-items: center; }
+.cmp { display: grid; grid-template-columns: 210px 1fr 1fr 110px; font-size: 0.68em; align-items: center; }
 .cmp > div { padding: 9px 10px; border-bottom: 1px solid var(--line); }
 .cmp-h { font-weight: 800; color: var(--ink); border-bottom: 2px solid var(--line) !important; font-size: 1em; }
 .cmp-h span { font-weight: 400; color: var(--muted); }
@@ -362,3 +362,9 @@ table.agree td { padding: 10px 8px; }
 .hgrid { font-size: 0.74em; gap: 12px; }
 .hgrid .cell { padding: 14px 18px; }
 .dn-h span { display: block; margin: 2px 0 0; }
+
+/* Title slide: repository link; note shown only in the PDF export (audio plays only in the live version) */
+.meta.repo { margin-top: 18px; }
+.meta a { color: inherit; }
+.pdf-only { display: none; }
+body.pdf .pdf-only { display: block; }
