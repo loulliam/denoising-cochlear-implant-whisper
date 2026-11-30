@@ -1,0 +1,7 @@
+# "DeepFilterNet3" environment (Python 3.11), separate because deepfilternet requires numpy<2.
+# Install PyTorch first (CPU build):
+#   pip install torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+deepfilternet==0.5.6
+numpy==1.26.4
+scipy==1.17.1
+soundfile==0.14.0

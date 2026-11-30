@@ -1,0 +1,10 @@
+# "Evaluation" environment (Python 3.11): data preparation, Wiener filter, vocoder, Whisper, WER, statistics, figures.
+# Versions used to produce results/.
+numpy==2.4.6
+scipy==1.17.1
+soundfile==0.14.0
+jiwer==4.0.0
+faster-whisper==1.2.1
+ctranslate2==4.9.0
+whisper-normalizer==1.0.1
+matplotlib==3.10.7

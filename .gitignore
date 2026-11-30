@@ -1,0 +1,15 @@
+# Audio data, models and intermediate results: rebuilt by the scripts (see README)
+data/
+exp/
+*.flac
+*.tar.gz
+# Python
+.venv*/
+__pycache__/
+# LaTeX build files
+paper/*.aux
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
